@@ -1,0 +1,6 @@
+DOMAIN = $(PACKAGE)
+subdir = po
+top_builddir = ..
+XGETTEXT_OPTIONS = --keyword=_ --from-code=UTF-8
+COPYRIGHT_HOLDER = ergopw contributors
+MSGID_BUGS_ADDRESS = $(PACKAGE_BUGREPORT)

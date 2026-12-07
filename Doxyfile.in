@@ -1,0 +1,12 @@
+PROJECT_NAME = "ergopw"
+PROJECT_NUMBER = "@PACKAGE_VERSION@"
+OUTPUT_DIRECTORY = docs
+INPUT = "@abs_srcdir@/README.md" "@abs_srcdir@/data/README.md" "@abs_srcdir@/include/ergopw.h"
+USE_MDFILE_AS_MAINPAGE = "@abs_srcdir@/README.md"
+STRIP_FROM_PATH = "@abs_srcdir@/"
+OPTIMIZE_OUTPUT_FOR_C = YES
+QUIET = YES
+GENERATE_HTML = YES
+HTML_EXTRA_FILES = "@abs_srcdir@/data/Engram-LICENSE"
+GENERATE_LATEX = NO
+HAVE_DOT = NO

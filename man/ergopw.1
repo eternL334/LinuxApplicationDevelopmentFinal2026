@@ -1,0 +1,43 @@
+.TH ERGOPW 1 "December 2026" "ergopw" "User Commands"
+.SH NAME
+ergopw \- generate English-like passwords weighted for US QWERTY typing comfort
+.SH SYNOPSIS
+.B ergopw
+.RB [ \-l " length" ]
+.RB [ \-n " count" ]
+.br
+.B ergopw \-\-help
+.SH DESCRIPTION
+Each output line contains one independently generated password of lowercase
+ASCII letters. The default is one password of 22 letters.
+Generation runs locally and uses the Linux kernel random source.
+.SH OPTIONS
+.TP
+.BR \-l ", " \-\-length " N"
+Generate exactly N letters in each password. Valid lengths are 8 through 128.
+.TP
+.BR \-n ", " \-\-count " N"
+Generate N passwords. N must be a positive integer.
+.TP
+.BR \-h ", " \-\-help
+Print usage information and exit.
+.SH MODEL
+The first pair is sampled using English letter-pair counts and QWERTY
+key-pair scores. Each additional letter depends on the preceding two.
+Its weight combines the English trigram count, the comfort of the new
+key pair, and the finger order across all three keys.
+.PP
+The probability of any starting pair is at most 1/64.
+The conditional probability of each additional letter is at most 1/8.
+For a single automatically generated password of length L, this gives
+at least 3L bits of min-entropy, or 66 bits at the default length.
+Selecting a preferred result manually changes its distribution.
+.SH EXAMPLES
+.B ergopw
+.br
+.B ergopw \-\-length 28 \-\-count 3
+.SH EXIT STATUS
+Zero on success. A nonzero status indicates an invalid argument,
+a failure reading the random source, or an output error.
+.SH SEE ALSO
+.BR getrandom (2)
