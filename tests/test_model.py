@@ -1,5 +1,3 @@
-"""Verify the shipped fixed-point Markov model and its measured score."""
-
 import hashlib
 import math
 import struct
@@ -15,7 +13,7 @@ import build_model as model
 
 
 def expected_comfort(inputs, distributions, length):
-    """Propagate exact probabilities to measure the mean over L-2 transitions."""
+    """Mean comfort over the L-2 continuations after the starting pair."""
     starts, transitions = distributions
     mass = {p: n for p, n in zip(model.PAIRS, starts) if n}
     total_score = 0
@@ -54,7 +52,6 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(self.inputs.order_scores["fsd"], 0)
 
     def test_proportional_allocation(self):
-        # Saturating the dominant choice leaves 25536 ticks to divide 2:1.
         self.assertEqual(model.distribute([1000, 2, 1, 0], 40000),
                          [40000, 17024, 8512, 0])
         self.assertEqual(model.distribute([1, 1, 1], 30000), [21846, 21845, 21845])
@@ -87,8 +84,7 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(model.HEADER.read_bytes(), model.render(self.coefficients).encode("ascii"))
 
     def test_previous_capped_model(self):
-        # SHA-256 of all little-endian uint32 CDF endpoints in the original
-        # strength=1.00, both-caps model, including its 259 all-zero rows.
+        # Original strength=1.00, both-caps CDFs as little-endian uint32, including empty rows.
         starts, transitions = self.capped
         digest = hashlib.sha256(struct.pack("<676I", *accumulate(starts)))
         for pair in model.PAIRS:
@@ -104,7 +100,7 @@ class ModelTests(unittest.TestCase):
                     (model.START_CAP, model.NEXT_CAP, 66.00000)]
         for start_cap, next_cap, bits in expected:
             starts, transitions = model.build(self.coefficients, 100, start_cap, next_cap)
-            # Maximize the path probability without retaining any password.
+            # Each suffix needs only its most probable prefix.
             best = {p: n for p, n in zip(model.PAIRS, starts) if n}
             for _ in range(20):
                 following = defaultdict(int)

@@ -20,9 +20,7 @@ static int largest_first(const void *left, const void *right)
     return (a->index > b->index) - (a->index < b->index);
 }
 
-/* Saturate large shares, then round the remaining shares by largest
- * remainder. The model builder verifies that each row sum is below 2^48,
- * so multiplying a weight or row sum by 65536 fits uint64_t. */
+/* Row sums are below 2^48, so multiplying by 65536 fits uint64_t. */
 static void build_distribution(const uint64_t coeffs[][2], size_t count,
                                unsigned int comfort, uint32_t cap, uint32_t *ends)
 {
@@ -98,8 +96,7 @@ void ergopw_model_free(ergopw_model *model)
     free(model);
 }
 
-/* Find the first cumulative endpoint strictly greater than the draw.
- * Equal endpoints represent zero-probability choices. */
+/* Equal endpoints represent zero-probability choices. */
 static size_t draw_index(const uint32_t *ends, size_t count, uint16_t draw)
 {
     size_t low = 0;

@@ -28,7 +28,7 @@ check-local: test_ergopw$(EXEEXT)
 dist_man_MANS = man/ergopw.1
 dist_doc_DATA = README.md LICENSE
 modeldocdir = $(docdir)/data
-dist_modeldoc_DATA = data/README.md data/Engram-LICENSE
+dist_modeldoc_DATA = data/Engram-LICENSE
 
 DOXYGEN = doxygen
 .PHONY: docs

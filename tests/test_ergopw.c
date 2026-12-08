@@ -10,8 +10,7 @@
 #include <string.h>
 #include <sys/random.h>
 
-/* The test executable supplies getrandom to exercise kernel error paths
- * and exact cumulative-weight boundaries through the public library API. */
+/* Override getrandom in the shared library for deterministic draws and errors. */
 static uint16_t entropy[ERGOPW_MAX_LENGTH - 1];
 static size_t consumed;
 static int interrupt_once;
@@ -73,7 +72,6 @@ static void check_generation(const ergopw_model *model, size_t length, int defau
     }
 }
 
-/* The independent Python reference consumes little-endian uint32 endpoints. */
 static void write_cdf(const uint32_t *ends, size_t count)
 {
     unsigned char bytes[4 * PAIRS];

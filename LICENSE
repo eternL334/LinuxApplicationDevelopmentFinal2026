@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Third-party data
+
+The model uses Arno Klein's Engram key scores (MIT, see data/Engram-LICENSE)
+and Peter Norvig's English letter counts from Google Books Ngrams (© Google,
+20120701, CC BY 3.0). ergopw converts these tables into sampling weights.
+
+Engram tables: https://github.com/binarybottle/optimize_layouts/tree/09165b2543d21c2dffe5dcdc047fb62cb3cf61e9/input
+Engram study: https://doi.org/10.1080/10447318.2026.2665409
+Letter counts: https://www.norvig.com/mayzner.html
+Google Books Ngrams: https://storage.googleapis.com/books/ngrams/books/datasetsv3.html
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

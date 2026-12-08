@@ -1,8 +1,4 @@
-"""Verify every supported strength and cap against unscaled corpus weights.
-
-An optional command emits the C implementation's little-endian cumulative
-uint32 endpoints (for example: ./test_ergopw --dump-profiles).
-"""
+"""The optional command (e.g. ./test_ergopw --dump-profiles) supplies little-endian uint32 CDFs."""
 
 import io
 import struct
@@ -16,7 +12,6 @@ import build_model as model
 
 
 def source_rows(inputs):
-    """Derive counts and comfort directly from the CSV values, independently of scaling."""
     starts, transitions = model.prepare(inputs)
     start_counts = [inputs.pairs[p] if p in transitions else 0 for p in model.PAIRS]
     start_scores = [inputs.pair_scores[p] for p in model.PAIRS]
@@ -35,8 +30,6 @@ def check(command):
         actual = io.BytesIO(subprocess.check_output(command))
     for strength in range(model.MAX_STRENGTH + 1):
         for name, counts, scores, scale, cap, coefficients in rows:
-            # The common denominator divides out. All subsequent arithmetic,
-            # including largest-remainder tie resolution, uses exact integers.
             raw = [n * (100 * scale + strength * score) for n, score in zip(counts, scores)]
             fixed = [a + strength * b for a, b in coefficients]
             for limit in (model.TICKS, cap):
