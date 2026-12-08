@@ -5,11 +5,16 @@ ergopw \- generate English-like passwords weighted for US QWERTY typing comfort
 .B ergopw
 .RB [ \-l " length" ]
 .RB [ \-n " count" ]
+.RB [ \-\-caps [ =mode ]]
+.RB [ \-\-comfort " K" ]
 .br
 .B ergopw \-\-help
 .SH DESCRIPTION
 Each output line contains one independently generated password of lowercase
 ASCII letters. The default is one password of 22 letters.
+The default model uses comfort strength 1 with probability caps disabled.
+At 22 letters this gives about 17.85 bits of min-entropy.
+Use \fB\-\-caps\fR for at least 66 bits at this length.
 Generation runs locally and uses the Linux kernel random source.
 .SH OPTIONS
 .TP
@@ -19,6 +24,20 @@ Generate exactly N letters in each password. Valid lengths are 8 through 128.
 .BR \-n ", " \-\-count " N"
 Generate N passwords. N must be a positive integer.
 .TP
+.BR \-\-caps [ =mode ]
+Limit the probability of choosing a starting pair, a continuation, or both.
+Use \fB\-\-caps=start\fR for a starting-pair limit of 1/64 or
+\fB\-\-caps=next\fR for a limit of 1/8 on each following letter.
+\fB\-\-caps\fR and \fB\-\-caps=both\fR enable both limits.
+The default is \fB\-\-caps=none\fR.
+.TP
+.BR \-\-comfort " K"
+Set the strength of the Engram typing-comfort adjustment, from 0 to 2 in
+steps of 0.01. Use a decimal point in all locales.
+At 0 the weights depend only on English letter frequencies.
+The default is 1. At 2 the comfort contribution to each weight is doubled.
+Probability caps are set independently.
+.TP
 .BR \-h ", " \-\-help
 Print usage information and exit.
 .SH MODEL
@@ -27,15 +46,19 @@ key-pair scores. Each additional letter depends on the preceding two.
 Its weight combines the English trigram count, the comfort of the new
 key pair, and the finger order across all three keys.
 .PP
-The probability of any starting pair is at most 1/64.
-The conditional probability of each additional letter is at most 1/8.
-For a single automatically generated password of length L, this gives
-at least 3L bits of min-entropy, or 66 bits at the default length.
+With both caps enabled at any comfort strength,
+a single automatically generated password of length L has at least 3L bits
+of min-entropy. The combination \fB\-\-caps \-\-comfort 1\fR
+reproduces the distribution used in ergopw 1.0.
 Selecting a preferred result manually changes its distribution.
 .SH EXAMPLES
 .B ergopw
 .br
 .B ergopw \-\-length 28 \-\-count 3
+.br
+.B ergopw \-\-caps \-\-comfort 1
+.br
+.B ergopw \-\-caps=next \-\-comfort 0.75
 .SH EXIT STATUS
 Zero on success. A nonzero status indicates an invalid argument,
 a failure reading the random source, or an output error.

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: ergopw 1.0\n"
+"Project-Id-Version: ergopw 1.1\n"
 "PO-Revision-Date: 2026-12-07 23:50+0300\n"
 "Last-Translator: ergopw contributors\n"
 "Language-Team: Russian\n"
@@ -10,44 +10,71 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/main.c
+#: src/main.c:15
 msgid ""
-"Usage: ergopw [--length N] [--count N]\n"
+"Usage: ergopw [--length N] [--count N] [--caps[=MODE]] [--comfort K]\n"
 "Generate English-like passwords for the US QWERTY keyboard.\n"
 "\n"
-"  -l, --length N   letters per password (8 to 128, default 22)\n"
-"  -n, --count N    number of passwords (default 1)\n"
-"  -h, --help       show this help and exit\n"
+"  -l, --length N     letters per password (8 to 128, default 22)\n"
+"  -n, --count N      number of passwords (default 1)\n"
+"      --caps[=MODE]  limit the initial pair (start, 1/64), each next letter\n"
+"                     (next, 1/8), both or none (default). --caps means both.\n"
+"      --comfort K    typing-comfort weight from 0 to 2 (default 1, e.g. 0.75)\n"
+"  -h, --help         show this help and exit\n"
+"\n"
+"At K=0, weights come only from corpus frequencies. With 22 letters and K=1,\n"
+"min-entropy is about 17.85 bits by default and at least 66 bits with --caps.\n"
 msgstr ""
-"Использование: ergopw [--length N] [--count N]\n"
+"Использование: ergopw [--length N] [--count N] [--caps[=РЕЖИМ]] [--comfort K]\n"
 "Генерирует пароли, похожие на английские слова, для раскладки US QWERTY.\n"
 "\n"
-"  -l, --length N   длина пароля в буквах (от 8 до 128, по умолчанию 22)\n"
-"  -n, --count N    количество паролей (по умолчанию 1)\n"
-"  -h, --help       показать справку и выйти\n"
+"  -l, --length N      длина пароля в буквах (от 8 до 128, по умолчанию 22)\n"
+"  -n, --count N       количество паролей (по умолчанию 1)\n"
+"      --caps[=РЕЖИМ]  предел вероятности первой пары (start, 1/64) или каждой\n"
+"                      следующей буквы (next, 1/8). Флаг --caps и режим both\n"
+"                      включают оба предела. По умолчанию ограничений нет (none).\n"
+"      --comfort K     вес удобства набора от 0 до 2 (по умолчанию 1, пример 0.75)\n"
+"  -h, --help          показать справку и выйти\n"
+"\n"
+"При K=0 веса определяют только частоты сочетаний в корпусе. При длине 22 буквы\n"
+"и K=1 мин-энтропия составляет около 17,85 бита по умолчанию и не менее 66 бит\n"
+"с флагом --caps.\n"
 
-#: src/main.c
+#: src/main.c:79
 #, c-format
 msgid "ergopw: output error: %s\n"
 msgstr "ergopw: ошибка вывода: %s\n"
 
-#: src/main.c
+#: src/main.c:112
 msgid "ergopw: length must be an integer from 8 to 128\n"
 msgstr "ergopw: длина должна быть целым числом от 8 до 128\n"
 
-#: src/main.c
+#: src/main.c:119
 msgid "ergopw: count must be a positive integer\n"
 msgstr "ergopw: количество паролей должно быть положительным целым числом\n"
 
-#: src/main.c
+#: src/main.c:125
+msgid "ergopw: --caps expects none, start, next or both\n"
+msgstr "ergopw: для --caps укажите none, start, next или both\n"
+
+#: src/main.c:131
+msgid "ergopw: --comfort expects a number from 0 to 2 with up to two decimal places (e.g. 0.75)\n"
+msgstr "ergopw: для --comfort укажите число от 0 до 2, до двух цифр после точки (например, 0.75)\n"
+
+#: src/main.c:139
 msgid "ergopw: invalid option or missing argument (see --help)\n"
 msgstr "ergopw: неизвестный параметр или пропущен аргумент (см. --help)\n"
 
-#: src/main.c
+#: src/main.c:144
 msgid "ergopw: unexpected positional argument (see --help)\n"
 msgstr "ergopw: лишний позиционный аргумент (см. --help)\n"
 
-#: src/main.c
+#: src/main.c:150
+#, c-format
+msgid "ergopw: cannot create the password model: %s\n"
+msgstr "ergopw: не удалось создать модель генерации паролей: %s\n"
+
+#: src/main.c:157
 #, c-format
 msgid "ergopw: cannot generate a password: %s\n"
 msgstr "ergopw: не удалось сгенерировать пароль: %s\n"

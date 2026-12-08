@@ -1,9 +1,13 @@
 """Verify the shipped fixed-point Markov model and its measured score."""
 
+import hashlib
+import math
+import struct
 import sys
 import unittest
 from collections import defaultdict
 from fractions import Fraction
+from itertools import accumulate
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -36,8 +40,9 @@ class ModelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.inputs = model.load_inputs()
-        cls.rows = model.prune(cls.inputs)
-        cls.weighted = model.build(cls.inputs, cls.rows)
+        cls.coefficients = model.prepare(cls.inputs)
+        cls.weighted = model.build(cls.coefficients)
+        cls.capped = model.build(cls.coefficients, 100, model.START_CAP, model.NEXT_CAP)
 
     def test_upstream_values(self):
         self.assertEqual(len(self.inputs.pairs), 669)
@@ -58,7 +63,7 @@ class ModelTests(unittest.TestCase):
             model.distribute([1, 1, 0], 32000)
 
     def test_caps_and_closed_graph(self):
-        starts, transitions = self.weighted
+        starts, transitions = self.capped
         self.assertEqual(len(starts), 676)
         self.assertEqual(len(transitions), 417)
         self.assertEqual(sum(starts), model.TICKS)
@@ -79,15 +84,48 @@ class ModelTests(unittest.TestCase):
                     self.assertIn(pair[1] + letter, transitions)
 
     def test_header_matches_inputs(self):
-        self.assertEqual(model.HEADER.read_bytes(), model.render(*self.weighted).encode("ascii"))
+        self.assertEqual(model.HEADER.read_bytes(), model.render(self.coefficients).encode("ascii"))
+
+    def test_previous_capped_model(self):
+        # SHA-256 of all little-endian uint32 CDF endpoints in the original
+        # strength=1.00, both-caps model, including its 259 all-zero rows.
+        starts, transitions = self.capped
+        digest = hashlib.sha256(struct.pack("<676I", *accumulate(starts)))
+        for pair in model.PAIRS:
+            row = transitions.get(pair, [0] * len(model.LETTERS))
+            digest.update(struct.pack("<26I", *accumulate(row)))
+        self.assertEqual(digest.hexdigest(),
+                         "36a9abbf42ce38483385fa4d90152c3a27c0e24df8f6c30acfa794efb9099ff8")
+
+    def test_entropy_at_default_length(self):
+        expected = [(model.TICKS, model.TICKS, 17.85078),
+                    (model.START_CAP, model.TICKS, 17.73530),
+                    (model.TICKS, model.NEXT_CAP, 64.73087),
+                    (model.START_CAP, model.NEXT_CAP, 66.00000)]
+        for start_cap, next_cap, bits in expected:
+            starts, transitions = model.build(self.coefficients, 100, start_cap, next_cap)
+            # Maximize the path probability without retaining any password.
+            best = {p: n for p, n in zip(model.PAIRS, starts) if n}
+            for _ in range(20):
+                following = defaultdict(int)
+                for pair, prefix_weight in best.items():
+                    for letter, ticks in zip(model.LETTERS, transitions[pair]):
+                        if ticks:
+                            suffix = pair[1] + letter
+                            following[suffix] = max(following[suffix], prefix_weight * ticks)
+                best = following
+            entropy = math.log2(model.TICKS ** 21) - math.log2(max(best.values()))
+            self.assertAlmostEqual(entropy, bits, places=5)
 
     def test_comfort_improves_at_default_length(self):
-        baseline = model.build(self.inputs, self.rows, ergonomic=False)
+        baseline = model.build(self.coefficients, 0)
         ordinary = expected_comfort(self.inputs, baseline, 22)
         weighted = expected_comfort(self.inputs, self.weighted, 22)
         self.assertGreater(weighted, ordinary + Fraction(2, 100))
-        self.assertAlmostEqual(float(ordinary), 0.74112945, places=7)
-        self.assertAlmostEqual(float(weighted), 0.76500974, places=7)
+        self.assertAlmostEqual(float(ordinary), 0.73086605, places=7)
+        self.assertAlmostEqual(float(weighted), 0.78115777, places=7)
+        self.assertAlmostEqual(float(expected_comfort(self.inputs, self.capped, 22)),
+                               0.76500974, places=7)
 
 
 if __name__ == "__main__":

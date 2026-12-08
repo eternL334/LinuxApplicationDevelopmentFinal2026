@@ -1,5 +1,5 @@
 AC_PREREQ([2.69])
-AC_INIT([ergopw], [1.0], [https://github.com/eternL334/LinuxApplicationDevelopmentFinal2026/issues])
+AC_INIT([ergopw], [1.1], [https://github.com/eternL334/LinuxApplicationDevelopmentFinal2026/issues])
 AC_CONFIG_SRCDIR([src/ergopw.c])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])

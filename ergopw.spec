@@ -1,11 +1,12 @@
 Name: ergopw
-Version: 1.0
+Version: 1.1
 Release: alt1
 Summary: Pronounceable password generator for US QWERTY keyboards
 License: MIT and CC-BY-3.0
 Group: Text tools
 Url: https://github.com/eternL334/LinuxApplicationDevelopmentFinal2026
 Source: %name-%version.tar
+Requires: libergopw >= %version-%release
 
 BuildRequires: gcc glibc-devel make autoconf automake libtool gettext-tools
 BuildRequires: doxygen python3
@@ -64,5 +65,8 @@ make check
 %_libdir/libergopw.so
 
 %changelog
+* Tue Dec 08 2026 eternl <dan_arist04@mail.ru> 1.1-alt1
+- Make probability limits optional and typing comfort adjustable.
+
 * Mon Dec 07 2026 eternl <dan_arist04@mail.ru> 1.0-alt1
 - Initial release.
